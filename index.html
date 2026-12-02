@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fruit Arcade - Tragamonedas Clásica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      background: radial-gradient(circle at center, #1b1236 0%, #07040d 100%);
+      color: #fff;
+      font-family: 'Press Start 2P', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 10px;
+    }
+    .cabinet {
+      width: 100%;
+      max-width: 760px;
+      background: #1c152e;
+      border: 6px solid #fbc531;
+      border-radius: 16px;
+      box-shadow: 0 0 0 6px #000, 0 0 35px rgba(251, 197, 49, 0.4), inset 0 0 20px rgba(0,0,0,0.8);
+      padding: 24px;
+      position: relative;
+    }
+    .marquee {
+      background: linear-gradient(180deg, #ff2a75 0%, #85002b 100%);
+      border: 4px solid #fff;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 20px;
+      box-shadow: 0 0 15px #ff2a75;
+    }
+    .marquee h1 {
+      font-size: 18px;
+      color: #fff;
+      text-shadow: 3px 3px 0 #000, 0 0 10px #ffeaa7;
+      letter-spacing: 2px;
+    }
+    .marquee p {
+      font-size: 10px;
+      color: #fbc531;
+      margin-top: 6px;
+    }
+    .screen {
+      background: #080611;
+      border: 4px solid #3d325e;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: inset 0 0 25px rgba(0,0,0,0.9);
+      margin-bottom: 20px;
+    }
+    .fruit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 12px;
+      margin-top: 15px;
+    }
+    .fruit-card {
+      background: #161226;
+      border: 3px solid #fbc531;
+      border-radius: 8px;
+      padding: 12px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+    .fruit-card:hover { transform: translateY(-3px); box-shadow: 0 0 12px #fbc531; }
+    .fruit-card.selected {
+      background: #341f97;
+      border-color: #00d2d3;
+      box-shadow: 0 0 15px #00d2d3;
+    }
+    .fruit-card svg { width: 48px; height: 48px; margin: 0 auto 8px auto; display: block; }
+    .fruit-card span { font-size: 9px; display: block; }
+    .arcade-btn {
+      font-family: 'Press Start 2P', monospace;
+      padding: 14px 20px;
+      font-size: 11px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: #fff;
+      text-shadow: 1px 1px 0 #000;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .btn-green {
+      background: linear-gradient(180deg, #2ed573 0%, #1e824c 100%);
+      box-shadow: 0 6px 0 #14522d;
+    }
+    .btn-green:active { transform: translateY(4px); box-shadow: 0 2px 0 #14522d; }
+    .btn-red {
+      background: linear-gradient(180deg, #ff4757 0%, #b33939 100%);
+      box-shadow: 0 6px 0 #7f1d1d;
+    }
+    .btn-red:active { transform: translateY(4px); box-shadow: 0 2px 0 #7f1d1d; }
+    .status-box {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 10px;
+      line-height: 1.6;
+      text-align: center;
+      background: #110d22;
+      border: 2px dashed #576574;
+    }
+    .status-box.success { border-color: #2ed573; color: #2ed573; background: #0b2214; }
+    .status-box.error { border-color: #ff4757; color: #ff6b81; background: #2b0c10; }
+    .selected-tray {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 15px 0;
+    }
+    .slot-box {
+      width: 80px;
+      height: 80px;
+      background: #000;
+      border: 3px solid #ff9f43;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 10px rgba(255,159,67,0.3);
+    }
+    .login-form input {
+      font-family: 'Press Start 2P', monospace;
+      width: 100%;
+      padding: 10px;
+      background: #05030a;
+      border: 2px solid #576574;
+      color: #fbc531;
+      font-size: 10px;
+      margin-bottom: 12px;
+      border-radius: 6px;
+    }
+    .login-form input:focus { outline: none; border-color: #fbc531; box-shadow: 0 0 8px #fbc531; }
+  </style>
+</head>
+<body>
+  <div class="cabinet">
+    <div class="marquee">
+      <h1>★ FRUIT ARCADE ★</h1>
+      <p>MÁQUINA DE FRUTAS MODO VIDEOJUEGO CLÁSICO</p>
+    </div>
+
+    <!-- PANTALLA LOGIN -->
+    <div id="loginView" class="screen">
+      <p style="color: #fbc531; font-size: 11px; margin-bottom: 15px; text-align: center;">[ PLAYER 1: INSERT CREDENTIALS ]</p>
+      <div class="login-form">
+        <label style="font-size: 9px; color: #a4b0be; display: block; margin-bottom: 6px;">USUARIO:</label>
+        <input type="text" id="userInput" placeholder="carlos / ana / luis" value="carlos">
+        
+        <label style="font-size: 9px; color: #a4b0be; display: block; margin-bottom: 6px;">CONTRASEÑA:</label>
+        <input type="password" id="passInput" placeholder="clave123" value="clave123">
+
+        <button class="arcade-btn btn-green" onclick="handleLogin()">INSERT COIN / INICIAR</button>
+      </div>
+      <div id="loginStatus" class="status-box">Cuentas válidas: carlos/clave123, ana/secreto456, luis/python2026, mantenimiento/admin</div>
+    </div>
+
+    <!-- PANTALLA DE JUEGO / ENSALADA -->
+    <div id="gameView" class="screen" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <span id="playerBadge" style="color: #2ed573; font-size: 10px;"></span>
+        <button onclick="handleLogout()" style="background: none; border: 1px solid #ff4757; color: #ff4757; font-family: inherit; font-size: 8px; padding: 4px 8px; cursor: pointer; border-radius: 4px;">SALIR</button>
+      </div>
+
+      <p style="font-size: 10px; color: #ff9f43; text-align: center;">ELIGE 3 FRUTAS PARA LA ENSALADA:</p>
+
+      <div class="selected-tray">
+        <div class="slot-box" id="slot0">?</div>
+        <div class="slot-box" id="slot1">?</div>
+        <div class="slot-box" id="slot2">?</div>
+      </div>
+
+      <!-- GRID DE FRUTAS -->
+      <div class="fruit-grid">
+        <div class="fruit-card" onclick="toggleFruit('1')">
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="35" fill="#e51c23" stroke="#000" stroke-width="4"/><ellipse cx="40" cy="45" rx="6" ry="12" fill="#fff" opacity="0.6"/><path d="M50 25 Q48 10 58 5" stroke="#4a2505" stroke-width="4" fill="none"/></svg>
+          <span>1: Manzana</span>
+        </div>
+        <div class="fruit-card" onclick="toggleFruit('2')">
+          <svg viewBox="0 0 100 100"><path d="M 20 75 C 30 80, 60 78, 80 50 C 90 35, 92 20, 88 15 C 84 25, 75 42, 60 52 C 45 62, 28 66, 20 75 Z" fill="#fbc531" stroke="#000" stroke-width="4"/><path d="M 82 22 C 78 32, 68 46, 55 52" stroke="#fff" stroke-width="2.5" fill="none"/></svg>
+          <span>2: Banano</span>
+        </div>
+        <div class="fruit-card" onclick="toggleFruit('3')">
+          <svg viewBox="0 0 100 100"><path d="M 50 90 C 35 80, 15 60, 18 40 C 20 25, 35 25, 50 30 C 65 25, 80 25, 82 40 C 85 60, 65 80, 50 90 Z" fill="#ff4757" stroke="#000" stroke-width="4"/><circle cx="36" cy="45" r="2" fill="#ffeaa7"/><circle cx="50" cy="55" r="2" fill="#ffeaa7"/><circle cx="64" cy="45" r="2" fill="#ffeaa7"/><circle cx="50" cy="70" r="2" fill="#ffeaa7"/></svg>
+          <span>3: Fresa</span>
+        </div>
+        <div class="fruit-card" onclick="toggleFruit('4')">
+          <svg viewBox="0 0 100 100"><path d="M 45 16 C 65 14, 86 28, 88 50 C 90 74, 68 92, 48 94 C 28 95, 14 82, 16 60 C 18 36, 32 18, 45 16 Z" fill="#ff9f1a" stroke="#000" stroke-width="4"/><ellipse cx="38" cy="40" rx="8" ry="14" fill="#fff" opacity="0.5"/></svg>
+          <span>4: Mango</span>
+        </div>
+        <div class="fruit-card" onclick="toggleFruit('5')">
+          <svg viewBox="0 0 100 100"><g stroke="#000" stroke-width="3" fill="#8c2ecf"><circle cx="35" cy="35" r="11"/><circle cx="55" cy="32" r="11"/><circle cx="68" cy="40" r="11"/><circle cx="28" cy="52" r="11"/><circle cx="48" cy="52" r="11"/><circle cx="66" cy="55" r="11"/><circle cx="38" cy="70" r="10"/><circle cx="56" cy="70" r="10"/><circle cx="48" cy="85" r="9"/></g></svg>
+          <span>5: Uvas</span>
+        </div>
+        <div class="fruit-card" style="border-color: #ff4757;" onclick="handleCancel()">
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#ff4757" stroke="#000" stroke-width="4"/><text x="50" y="62" fill="#fff" font-size="34" font-weight="bold" text-anchor="middle">X</text></svg>
+          <span style="color: #ff6b81;">0: Cancelar</span>
+        </div>
+      </div>
+
+      <button class="arcade-btn btn-green" onclick="handlePrepare()">★ PREPARAR ENSALADA ★</button>
+      <button class="arcade-btn" style="background: #341f97; box-shadow: 0 6px 0 #1b1248;" onclick="randomSpin()">RULETA RANDOM (SPIN)</button>
+
+      <div id="gameStatus" class="status-box">Selecciona exactamente 3 frutas arriba para continuar.</div>
+    </div>
+  </div>
+
+  <script>
+    // Audio Chiptune Synthesizer
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(freq, duration = 0.1, type = 'square') {
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {}
+    }
+
+    let selectedFruits = [];
+    const FRUIT_NAMES = {
+      '1': 'Manzana',
+      '2': 'Banano',
+      '3': 'Fresa',
+      '4': 'Mango',
+      '5': 'Uvas'
+    };
+
+    const BACKEND_URL = "http://127.0.0.1:8000"; // URL por defecto de tu FastAPI
+
+    async function handleLogin() {
+      beep(880, 0.15);
+      const usuario = document.getElementById('userInput').value;
+      const contrasena = document.getElementById('passInput').value;
+      const statusEl = document.getElementById('loginStatus');
+      statusEl.className = 'status-box';
+      statusEl.textContent = "Conectando al servidor...";
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usuario, contrasena })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          beep(1046, 0.25);
+          statusEl.className = 'status-box success';
+          statusEl.textContent = data.mensaje + (data.estado_verificacion ? " - " + data.estado_verificacion : "");
+          setTimeout(() => {
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('gameView').style.display = 'block';
+            document.getElementById('playerBadge').textContent = "PLAYER: " + usuario.toUpperCase();
+          }, 600);
+        } else {
+          beep(220, 0.3, 'sawtooth');
+          statusEl.className = 'status-box error';
+          statusEl.textContent = "Error: " + (data.detail || "Credenciales incorrectas");
+        }
+      } catch(err) {
+        // Fallback local si el servidor python aún no está iniciado
+        fallbackLogin(usuario, contrasena, statusEl);
+      }
+    }
+
+    function fallbackLogin(usuario, contrasena, statusEl) {
+      const db = { "carlos": "clave123", "ana": "secreto456", "luis": "python2026" };
+      const u = usuario.toLowerCase();
+      if (u === "mantenimiento" && contrasena === "admin") {
+        loginOk("Acceso especial de mantenimiento (Modo Demo Local)", u);
+      } else if (db[u] && db[u] === contrasena) {
+        loginOk("Login exitoso - Sistema verificado (Modo Demo Local)", u);
+      } else {
+        beep(220, 0.3, 'sawtooth');
+        statusEl.className = 'status-box error';
+        statusEl.textContent = "Error: Usuario o contraseña incorrectos [401]";
+      }
+    }
+
+    function loginOk(msg, user) {
+      beep(1046, 0.25);
+      const statusEl = document.getElementById('loginStatus');
+      statusEl.className = 'status-box success';
+      statusEl.textContent = msg;
+      setTimeout(() => {
+        document.getElementById('loginView').style.display = 'none';
+        document.getElementById('gameView').style.display = 'block';
+        document.getElementById('playerBadge').textContent = "PLAYER: " + user.toUpperCase();
+      }, 600);
+    }
+
+    function handleLogout() {
+      beep(440, 0.1);
+      selectedFruits = [];
+      updateSlots();
+      document.getElementById('loginView').style.display = 'block';
+      document.getElementById('gameView').style.display = 'none';
+    }
+
+    function toggleFruit(id) {
+      beep(600 + parseInt(id)*100, 0.08);
+      if (selectedFruits.length < 3) {
+        selectedFruits.push(id);
+      } else {
+        selectedFruits.shift();
+        selectedFruits.push(id);
+      }
+      updateSlots();
+    }
+
+    function handleCancel() {
+      beep(300, 0.2, 'sawtooth');
+      selectedFruits = ['0', '1', '2']; // Envía código 0 para demostrar el break de Python
+      handlePrepare();
+    }
+
+    function randomSpin() {
+      beep(800, 0.1);
+      selectedFruits = [];
+      for(let i=0; i<3; i++) {
+        const rand = String(Math.floor(Math.random() * 5) + 1);
+        selectedFruits.push(rand);
+      }
+      updateSlots();
+    }
+
+    function updateSlots() {
+      for(let i=0; i<3; i++) {
+        const slot = document.getElementById('slot' + i);
+        if (selectedFruits[i]) {
+          slot.innerHTML = `<span style="font-size: 8px; color: #fbc531;">${FRUIT_NAMES[selectedFruits[i]] || selectedFruits[i]}</span>`;
+          slot.style.borderColor = "#2ed573";
+        } else {
+          slot.innerHTML = "?";
+          slot.style.borderColor = "#ff9f43";
+        }
+      }
+    }
+
+    async function handlePrepare() {
+      const statusEl = document.getElementById('gameStatus');
+      if (selectedFruits.length !== 3) {
+        beep(200, 0.2, 'sawtooth');
+        statusEl.className = 'status-box error';
+        statusEl.textContent = "¡Debes elegir exactamente 3 frutas!";
+        return;
+      }
+
+      beep(987, 0.15);
+      statusEl.className = 'status-box';
+      statusEl.textContent = "Preparando en servidor...";
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/preparar`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ opciones: selectedFruits })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showEnsaladaResult(data.mensaje);
+        } else {
+          beep(220, 0.3, 'sawtooth');
+          statusEl.className = 'status-box error';
+          statusEl.textContent = "Error: " + (data.detail || "Error en el pedido");
+        }
+      } catch(err) {
+        // Fallback local emulando el match-case
+        localPreparar(selectedFruits);
+      }
+    }
+
+    function localPreparar(opciones) {
+      let ensalada = [];
+      for(const op of opciones) {
+        if (op === "0") { ensalada = []; break; }
+        if (FRUIT_NAMES[op]) ensalada.push(FRUIT_NAMES[op]);
+        else {
+          document.getElementById('gameStatus').className = 'status-box error';
+          document.getElementById('gameStatus').textContent = "Error: La opción " + op + " no es válida.";
+          return;
+        }
+      }
+      if (!ensalada.length) {
+        document.getElementById('gameStatus').className = 'status-box';
+        document.getElementById('gameStatus').textContent = "Preparación de ensalada cancelada. (Caso '0' break)";
+      } else {
+        showEnsaladaResult(`¡Ensalada lista! Contiene: ${ensalada[0]}, ${ensalada[1]} y ${ensalada[2]}.`);
+      }
+    }
+
+    function showEnsaladaResult(mensaje) {
+      beep(1046, 0.15);
+      setTimeout(() => beep(1318, 0.3), 150);
+      const statusEl = document.getElementById('gameStatus');
+      statusEl.className = 'status-box success';
+      statusEl.textContent = mensaje;
+    }
+  </script>
+</body>
+</html>
